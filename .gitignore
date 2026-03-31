@@ -3,6 +3,17 @@ Builds/
 Temp/
 Library/
 obj/
+Logs/
+UserSettings/
+Assets/1_SelfDrivingCar/Scenes/*Settings.lighting
+Assets/1_SelfDrivingCar/Scenes/*Settings.lighting.meta
+ProjectSettings/UnityConnectSettings.asset
+ProjectSettings/EditorBuildSettings.asset
+Assets/SampleScenes/
+Packages/packages-lock.json
+
+# Python
+.venv/
 
 # Visual Studio / MonoDevelop generated
 *.csproj
@@ -22,3 +33,5 @@ IMG
 driving_log.csv
 Archive.zip
 sdc.app
+
+plano.md
