@@ -109,7 +109,7 @@ namespace UnityStandardAssets.Vehicles.Car
 
 		public bool checkSaveLocation()
 		{
-			if (m_saveLocation != "") 
+			if (m_saveLocation != "")
 			{
 				return true;
 			}
@@ -118,6 +118,11 @@ namespace UnityStandardAssets.Vehicles.Car
 				SimpleFileBrowser.ShowSaveDialog (OpenFolder, null, true, null, "Select Output Folder", "Select");
 			}
 			return false;
+		}
+
+		public void SetSaveLocation(string path)
+		{
+			OpenFolder(path);
 		}
 
         public float CurrentSteerAngle {

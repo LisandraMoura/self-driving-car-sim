@@ -11,9 +11,17 @@ public class LapTimer : MonoBehaviour
     public float LastLapTime { get; private set; }
     public int LapCount { get; private set; }
     public bool IsRaceStarted { get; private set; }
+    public bool IsLastLapValid { get; private set; }
 
     public event Action<float> OnLapCompleted;
     public event Action<float> OnNewBestLap;
+
+    private CheckpointManager _checkpointManager;
+
+    void Start()
+    {
+        _checkpointManager = FindObjectOfType<CheckpointManager>();
+    }
 
     void Update()
     {
@@ -29,14 +37,23 @@ public class LapTimer : MonoBehaviour
         {
             IsRaceStarted = true;
             CurrentLapTime = 0f;
+            _checkpointManager?.ResetCheckpoints();
             return;
         }
 
         if (CurrentLapTime < minLapTime) return;
 
-        LapCount++;
-        LastLapTime = CurrentLapTime;
+        bool allCheckpoints = _checkpointManager == null || _checkpointManager.AllCheckpointsPassed();
+        IsLastLapValid = allCheckpoints;
+
+        float lapTime = CurrentLapTime;
         CurrentLapTime = 0f;
+        _checkpointManager?.ResetCheckpoints();
+
+        if (!IsLastLapValid) return;
+
+        LapCount++;
+        LastLapTime = lapTime;
 
         OnLapCompleted?.Invoke(LastLapTime);
 
@@ -54,5 +71,7 @@ public class LapTimer : MonoBehaviour
         LastLapTime = 0f;
         LapCount = 0;
         IsRaceStarted = false;
+        IsLastLapValid = false;
+        _checkpointManager?.ResetCheckpoints();
     }
 }

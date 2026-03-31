@@ -4,12 +4,14 @@ using System.Collections;
 using SocketIO;
 using UnityStandardAssets.Vehicles.Car;
 using System;
+using System.Globalization;
 using System.Security.AccessControl;
 
 public class CommandServer : MonoBehaviour
 {
 	public CarRemoteControl CarRemoteControl;
 	public Camera FrontFacingCamera;
+	public LapTimer lapTimer;
 	private SocketIOComponent _socket;
 	private CarController _carController;
 
@@ -61,10 +63,16 @@ public class CommandServer : MonoBehaviour
 			else {
 				// Collect Data from the Car
 				Dictionary<string, string> data = new Dictionary<string, string>();
-				data["steering_angle"] = _carController.CurrentSteerAngle.ToString("N4");
-				data["throttle"] = _carController.AccelInput.ToString("N4");
-				data["speed"] = _carController.CurrentSpeed.ToString("N4");
+				data["steering_angle"] = _carController.CurrentSteerAngle.ToString("N4", CultureInfo.InvariantCulture);
+				data["throttle"] = _carController.AccelInput.ToString("N4", CultureInfo.InvariantCulture);
+				data["speed"] = _carController.CurrentSpeed.ToString("N4", CultureInfo.InvariantCulture);
 				data["image"] = Convert.ToBase64String(CameraHelper.CaptureFrame(FrontFacingCamera));
+				if (lapTimer != null)
+				{
+					data["lap_time"] = lapTimer.CurrentLapTime.ToString("N3", CultureInfo.InvariantCulture);
+					data["best_lap"] = lapTimer.BestLapTime == Mathf.Infinity ? "0" : lapTimer.BestLapTime.ToString("N3", CultureInfo.InvariantCulture);
+					data["lap_count"] = lapTimer.LapCount.ToString();
+				}
 				_socket.Emit("telemetry", new JSONObject(data));
 			}
 		});
